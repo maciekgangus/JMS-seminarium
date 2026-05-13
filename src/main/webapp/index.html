@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JMS Demo — Apache ActiveMQ Artemis</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <h1><span class="brand">JMS</span> Demo</h1>
+      <div id="status-bar">
+        <span id="broker-badge" class="badge badge-unknown">Broker: sprawdzam…</span>
+        <span id="queue-badge" class="badge badge-info">Kolejka: notifications</span>
+        <span id="count-badge" class="badge badge-count">Odebrano: 0</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Panel lewy: producent -->
+    <section class="panel panel-send">
+      <h2 class="panel-title">
+        <span class="icon">&#128228;</span> Wyślij wiadomość do kolejki
+      </h2>
+      <p class="panel-subtitle">
+        HTTP POST → Servlet → ActiveMQ → kolejka <code>notifications</code>
+      </p>
+      <form id="send-form">
+        <textarea
+          id="msg-input"
+          rows="4"
+          placeholder="Treść wiadomości JMS…"
+          autocomplete="off"
+        ></textarea>
+        <button type="submit" id="send-btn">Wyślij do kolejki</button>
+      </form>
+      <div id="send-status" class="send-status hidden"></div>
+
+      <div class="flow-diagram">
+        <div class="flow-step active">Przeglądarka</div>
+        <div class="flow-arrow">HTTP POST</div>
+        <div class="flow-step">SendServlet</div>
+        <div class="flow-arrow">JMS send()</div>
+        <div class="flow-step broker">ActiveMQ Artemis</div>
+        <div class="flow-arrow async">async ↓</div>
+        <div class="flow-step consumer">NotificationConsumer</div>
+        <div class="flow-arrow">onMessage()</div>
+        <div class="flow-step store">NotificationStore</div>
+      </div>
+    </section>
+
+    <!-- Panel prawy: konsument -->
+    <section class="panel panel-events">
+      <h2 class="panel-title">
+        <span class="icon">&#128229;</span> Odebrane wiadomości
+      </h2>
+      <p class="panel-subtitle">
+        Polling <code>/events</code> co 5 s — wiadomości pojawiają się <em>asynchronicznie</em>
+      </p>
+      <div id="events-list">
+        <div class="empty-state">Brak wiadomości — wyślij pierwszą →</div>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
